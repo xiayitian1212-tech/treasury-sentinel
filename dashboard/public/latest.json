@@ -1,0 +1,284 @@
+{
+  "at": "2026-12-09T11:40:46.976Z",
+  "mode": "pro",
+  "policy": {
+    "minRunwayMonths": 6,
+    "maxConcentrationPct": 50,
+    "monthlyBurnUsd": 5000,
+    "maxTranchePct": 5,
+    "maxTrancheImpactPct": 1
+  },
+  "mandate": [
+    {
+      "id": "M1-RUNWAY",
+      "title": "Stablecoin runway",
+      "statement": "Stablecoin runway must stay ≥ 6 months. When it drops below, the agent drafts a rebalance into stablecoins.",
+      "enforcedBy": "sentinel.evaluatePolicy — RUNWAY_LOW alert + proposal draft"
+    },
+    {
+      "id": "M2-CONCENTRATION",
+      "title": "Single-asset concentration",
+      "statement": "No single non-stable asset may exceed 50% of priced treasury value. Stablecoins are exempt — an all-stable treasury is not \"over-concentrated\".",
+      "enforcedBy": "sentinel.evaluatePolicy — CONCENTRATION_HIGH alert"
+    },
+    {
+      "id": "M3-SLIPPAGE",
+      "title": "Per-tranche price impact",
+      "statement": "No swap tranche may move the market more than 1% (price impact, measured by multi-size Jupiter quotes). Tranches are sized to the smaller of the pool-TVL cap and the impact budget.",
+      "enforcedBy": "jupiter.computeTranchesSlippageAware — tranche sizing"
+    },
+    {
+      "id": "M4-HUMAN",
+      "title": "Humans decide, the agent drafts",
+      "statement": "No funds move without a human signer approving the Squads proposal. The agent has no keypair, no wallet, and no signing or sending call anywhere in its code — the boundary is structural, enforced by tests/safety.test.ts, not by a promise.",
+      "enforcedBy": "safety.test.ts (grep ban) + read-only RPC surface"
+    }
+  ],
+  "multisig": {
+    "address": "8PXcoactRBSTRkpJRoVunqD7yJ5WBU5ha12XxtfnmiDz",
+    "threshold": 2,
+    "memberCount": 3,
+    "transactionIndex": 87
+  },
+  "vault": "A2SKbYVVSNgNvH8JtSiPvKpEsnrBmaRZG1171dMRSGuq",
+  "holdings": [
+    {
+      "mint": "So11111111111111111111111111111111111111112",
+      "symbol": "SOL",
+      "decimals": 9,
+      "rawAmount": "104642921820",
+      "amount": 104.64292182,
+      "tokenAccounts": [
+        "A2SKbYVVSNgNvH8JtSiPvKpEsnrBmaRZG1171dMRSGuq"
+      ],
+      "isNativeSol": true,
+      "usd": 6372.753938838,
+      "priceSource": "coingecko-public"
+    },
+    {
+      "mint": "5kqi4kDq56H9UfHq14jXtmy189zpyxaYdXCQ4qHvDtHW",
+      "symbol": "COT",
+      "decimals": 6,
+      "rawAmount": "6081978100000",
+      "amount": 6081978.1,
+      "tokenAccounts": [
+        "3VE6K8GG6tsoNWL2UxPuv5jv8g9oghgJG3bLZ4kQDeKA"
+      ],
+      "isNativeSol": false,
+      "usd": 23330.407171819,
+      "priceSource": "coingecko-public"
+    }
+  ],
+  "totalUsd": 29703.16,
+  "unpricedCount": 0,
+  "stablecoinUsd": 0,
+  "stablecoinPct": 0,
+  "largestHolding": {
+    "symbol": "COT",
+    "mint": "5kqi4kDq56H9UfHq14jXtmy189zpyxaYdXCQ4qHvDtHW",
+    "pct": 78.5
+  },
+  "runway": {
+    "months": 0,
+    "basis": "policy-burn",
+    "monthlyOutflowUsd": 5000,
+    "windowDays": null
+  },
+  "alerts": [
+    {
+      "level": "critical",
+      "code": "RUNWAY_LOW",
+      "message": "Stablecoin runway 0.0 months is below the 6-month policy (basis: policy-burn).",
+      "at": "2026-12-09T11:40:46.976Z",
+      "mandateRule": "M1-RUNWAY"
+    },
+    {
+      "level": "warning",
+      "code": "CONCENTRATION_HIGH",
+      "message": "COT is 78.5% of priced treasury value, above the 50% policy cap.",
+      "at": "2026-12-09T11:40:46.976Z",
+      "mandateRule": "M2-CONCENTRATION"
+    }
+  ],
+  "proposalDraft": {
+    "action": "swap-to-stablecoin",
+    "reason": "Convert $23330.41 of COT to USDC. This only lifts runway to 4.7 months (currently 0.0mo) — the treasury is too small to reach the 6-month target at a $5,000/mo burn; the burn rate or funding needs attention, not just the asset mix.",
+    "fromMint": "5kqi4kDq56H9UfHq14jXtmy189zpyxaYdXCQ4qHvDtHW",
+    "fromSymbol": "COT",
+    "toMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "toSymbol": "USDC",
+    "amountUsd": 5832.6,
+    "note": "Draft only. A signer must review and approve this in Squads; the agent never moves funds. Swap is split into 4 tranche(s), capped by pool TVL (5% of the deepest pool). Quotes expire within minutes — tranche 1 is built now; later tranches are re-quoted and built when the previous one executes.",
+    "squadsProposalPda": "E5Pr9CJf4Ze5GFirLgPMCFufuGD2W1Scpn8BTok8eUNW",
+    "createdAt": "2026-12-09T11:40:46.976Z",
+    "mandateRules": [
+      "M1-RUNWAY",
+      "M2-CONCENTRATION",
+      "M3-SLIPPAGE",
+      "M4-HUMAN"
+    ],
+    "tranches": [
+      {
+        "index": 1,
+        "amountUsd": 5832.6,
+        "amountBaseUnits": "1520494525000",
+        "status": "ready"
+      },
+      {
+        "index": 2,
+        "amountUsd": 5832.6,
+        "amountBaseUnits": "1520494525000",
+        "status": "planned"
+      },
+      {
+        "index": 3,
+        "amountUsd": 5832.6,
+        "amountBaseUnits": "1520494525000",
+        "status": "planned"
+      },
+      {
+        "index": 4,
+        "amountUsd": 5832.61,
+        "amountBaseUnits": "1520494525000",
+        "status": "planned"
+      }
+    ],
+    "liquidity": {
+      "poolAddress": "9rJezwX6hSnWFgkqtn7sr9nE2ubsz4xEMXnoeFbRrWE9",
+      "poolName": "CoT / SOL",
+      "reserveUsd": 120085.0193,
+      "maxTrancheUsd": 6004.25,
+      "verified": true,
+      "bindingCap": "tvl",
+      "impactCapUsd": 25000
+    },
+    "impactCurve": [
+      {
+        "sizeUsd": 1000,
+        "impactPct": 0.022954138518995127,
+        "ok": true
+      },
+      {
+        "sizeUsd": 2500,
+        "impactPct": 0.046444473844861126,
+        "ok": true
+      },
+      {
+        "sizeUsd": 5000,
+        "impactPct": 0.08287959224869262,
+        "ok": true
+      },
+      {
+        "sizeUsd": 10000,
+        "impactPct": 0.14832600687294273,
+        "ok": true
+      },
+      {
+        "sizeUsd": 23331,
+        "impactPct": 0.28405420569467166,
+        "ok": true
+      },
+      {
+        "sizeUsd": 25000,
+        "impactPct": 0.2981046823264993,
+        "ok": true
+      }
+    ],
+    "quote": {
+      "inMint": "5kqi4kDq56H9UfHq14jXtmy189zpyxaYdXCQ4qHvDtHW",
+      "outMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "inAmountBaseUnits": "1520494525000",
+      "outAmountBaseUnits": "5282927052",
+      "minOutputBaseUnits": "5256512416",
+      "priceImpactPct": -0.09419660712423475,
+      "routeLabels": [
+        "Pump.fun Amm",
+        "HumidiFi"
+      ],
+      "platformFeeBps": 10,
+      "requestId": "01a25a9c-177e-72a8-ae10-ff0d31654965",
+      "quoteAt": "2026-12-09T11:41:48.644Z",
+      "taker": "A2SKbYVVSNgNvH8JtSiPvKpEsnrBmaRZG1171dMRSGuq",
+      "minOutputUsd": 5256.512416
+    },
+    "squadsPayload": {
+      "transactionIndex": 88,
+      "proposalPda": "E5Pr9CJf4Ze5GFirLgPMCFufuGD2W1Scpn8BTok8eUNW",
+      "vaultTransactionPda": "DhkUYj9f7qNXUYmGqBe34GVCSvkL8yHQLCHsGWoWhfZu",
+      "creator": "4LwnB7yYtWEDNgekGjJW1HKLmMG3h3tDLw5CieYaeABt",
+      "unsignedTxBase64": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAQACBjGvCOnRhP61omcFNuzfYQo8LwKcd9+I0VHwpgNTysazbcc0kxuoVyR2vuj9JSLcXq6ewLBZC1kAKwyWOGjK/mW8vKH8kpB86WocmXvOvImBkludfYfKOPg2xcoQctCnXMJIFjYM5tQtH4hI2QE/644ShNBlEIjCKojVHHuAxZlDBoHEzkfiI2i4sVVeyIevCS78fvu2bKP1L79o1Kyct6gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEVEvhLsO5mI701+T0uRBeLC+ed3xjfuAbbxkuloDkbTAgQFAQIAAAWiBTD6TqjQ4trTAACTAgAAAQEFCYYXZKxaqKCueN22BpPSFH+1QZyq2d89gmAiATxIxWf8catJAuE6wuY8+SIFHRQ/oEZDv94ANFI86db9X3mVd6Vg+6stkW9OL5d5WehkZ+h5SnEs1nXVjIfFiq7zAnc/GSTycHC+mpMNTX/S+0d7jbpzKH2a/J3Cc/uSPFr/pKxBQEQNDaQtSP5YrWHD9SaoImhzvemhEstamVuCUlESehtYv7COeF1m6/HLM7PGWxr0nkwWF5o1GPG3ytG+9J3ZvAMGRm/lIRcy/+ytunLDm+e8jOW7xfcSayxDmzpAAAAABHnVW/IxwG7udMVuzmgVB/2xst6j9I5RArHNola8E4/5pFItQ8L4gJDUP7zIqBDoEY0C5hp8h/M0m5UkTYfeJAYGAAUAAu8yAwAGAAkAA4nKWwAAAAAAEQYAAQASExQBAAERBgACABUTFAEAAQc1AAMCHRUUFAcWBwkeCwAfHRIDAQwNFBQTBCAKIR4AByIADg8QAQIjFBQkEhUXCBMYGRobBRx+ALtk+swxxK8USDqJBGIBAADMEeM6AQAAADIACgAAAAIAAADCARAnAAG+AQAAAAAAAAABAAAAAAAAAE7PkhwAAAAAns+SHAAAAAAsItQElUJLZ50f6p4py8nOi8C4RqMPTQuWLKE/xCd/X7fMrmDjLh5YQGmeAySpuMkBECcBAhQDAQAAAQAJAym/lQcqT78E33F1k+c4vMwhJygVwkcagNn59VWw1IQlAjeLDBYXExQoAKytqqmrAmMEdamQjL0YiowWek6afBFeAdj0u6Sl4b5WIGjHfGcrA6afpAWoGxodDnxH91r6if+mzAzbSOvXRJeK+ITK6QB3N1rUPikkrErDA6qspQOoqaYABAUBAwAABRHcPEngHmxPn1gAAAAAAAAAAAA=",
+      "simulation": {
+        "ok": true,
+        "error": null
+      },
+      "verified": {
+        "deserializes": true,
+        "squadsProgramInPayload": true,
+        "vaultPdaInPayload": true
+      }
+    },
+    "payloadUnavailableReason": null,
+    "signerMemo": {
+      "title": "Why sign this proposal?",
+      "problem": "The treasury is out of policy: stablecoin runway is 0.0 months (policy: ≥ 6 months, basis: policy-burn) — the treasury holds $0 in stablecoins against a $5,000/month burn; COT is 78.5% of priced treasury value (policy cap: 50%). Total value $29,703.161.",
+      "action": "Swap $23,330.41 of COT into USDC, split into 4 tranche(s) (tranche 1: $5,832.6, ready to sign now; later tranches are re-quoted at execution). This lifts stablecoin runway to 4.7 months — still short of the 6-month target, so the burn rate or funding also needs attention. Tranche sizing is capped by pool TVL (5% of the deepest pool). The payload is a real, simulated Squads proposal (simulation passed); nothing moves until the multisig threshold of signers approve it in Squads.",
+      "risk": "Risks: tranche 1 price impact 0.09%; the Jupiter quote expires within minutes — re-run the agent for a fresh quote if you delay signing; the swap alone does not restore the runway target; it buys time, it does not fix the burn/funding gap; USDC is a stablecoin, not a guarantee — the rebalance trades concentration risk for stablecoin risk.",
+      "ifNotSigned": "If this is not signed, runway stays at 0.0 months and the treasury keeps 78.5% in COT — the next month of burn (5,000/mo) comes out of a treasury with $0 in stablecoins, so a forced sale later is likely to be larger, later, and at a worse price.",
+      "mandateRules": [
+        "M1-RUNWAY",
+        "M2-CONCENTRATION",
+        "M3-SLIPPAGE",
+        "M4-HUMAN"
+      ],
+      "plainText": "SIGNER MEMO — why sign this proposal?\n\nPROBLEM: The treasury is out of policy: stablecoin runway is 0.0 months (policy: ≥ 6 months, basis: policy-burn) — the treasury holds $0 in stablecoins against a $5,000/month burn; COT is 78.5% of priced treasury value (policy cap: 50%). Total value $29,703.161.\n\nACTION: Swap $23,330.41 of COT into USDC, split into 4 tranche(s) (tranche 1: $5,832.6, ready to sign now; later tranches are re-quoted at execution). This lifts stablecoin runway to 4.7 months — still short of the 6-month target, so the burn rate or funding also needs attention. Tranche sizing is capped by pool TVL (5% of the deepest pool). The payload is a real, simulated Squads proposal (simulation passed); nothing moves until the multisig threshold of signers approve it in Squads.\n\nRISK: Risks: tranche 1 price impact 0.09%; the Jupiter quote expires within minutes — re-run the agent for a fresh quote if you delay signing; the swap alone does not restore the runway target; it buys time, it does not fix the burn/funding gap; USDC is a stablecoin, not a guarantee — the rebalance trades concentration risk for stablecoin risk.\n\nIF NOT SIGNED: If this is not signed, runway stays at 0.0 months and the treasury keeps 78.5% in COT — the next month of burn (5,000/mo) comes out of a treasury with $0 in stablecoins, so a forced sale later is likely to be larger, later, and at a worse price.\n\nMANDATE: this proposal enforces M1-RUNWAY, M2-CONCENTRATION, M3-SLIPPAGE, M4-HUMAN (see POLICY.md). The agent never moves funds — you approve it in Squads, or it does not happen."
+    }
+  },
+  "stressTest": {
+    "symbol": "COT",
+    "coinId": "crypto-of-thrones",
+    "days": 30,
+    "worstDrawdownPct": 45.85,
+    "peakPrice": 0.0069605838229428625,
+    "troughPrice": 0.0037691805819804495,
+    "peakAt": "2026-11-27T17:00:00.000Z",
+    "troughAt": "2026-12-09T07:00:00.000Z",
+    "currentTreasuryUsd": 29703.16,
+    "stressedTreasuryUsd": 19006.25,
+    "stressedHoldingUsd": 12633.5,
+    "note": "If COT repeated its worst 30-day drawdown (45.8%, 2026-11-27 → 2026-12-09), the treasury would be worth $19,006.25 instead of $29,703.16."
+  },
+  "evidence": [
+    {
+      "endpoint": "solana.getAccountInfo(Squads multisig)",
+      "note": "threshold 2/3, txIndex 87"
+    },
+    {
+      "endpoint": "solana.getBalance + getTokenAccountsByOwner(vault)",
+      "note": "2 token account(s) incl. native SOL"
+    },
+    {
+      "endpoint": "coingecko pro: simple/price + onchain token_price (batched)",
+      "note": "mode=pro"
+    },
+    {
+      "endpoint": "solana.getSignaturesForAddress + getTransaction (vault)",
+      "note": "measured outflow not usable (window 1d < 14d or no outflow); falling back to policy burn"
+    },
+    {
+      "endpoint": "jupiter Ultra /order (multi-size, impact curve)",
+      "note": "impact curve: $1,000→0.023%, $2,500→0.046%, $5,000→0.083%, $10,000→0.148%, $23,331→0.284%, $25,000→0.298%; budget ≤1% -> impact cap $25,000"
+    },
+    {
+      "endpoint": "geckoterminal: token pools (deepest first)",
+      "note": "deepest pool CoT / SOL (9rJezwX6hSnW…), reserve $120,085.019; TVL cap $6,004.251 (5% of TVL), impact cap $25,000 (≤1%) -> binding cap: tvl, 4 tranche(s)"
+    },
+    {
+      "endpoint": "jupiter Ultra /order + Squads instructions",
+      "note": "tranche 1 quote: $5282.93 USDC out, min $5256.51 at 50bps slippage, impact -0.09419660712423475%, route Pump.fun Amm -> HumidiFi, platform fee 10bps; payload simulation OK"
+    },
+    {
+      "endpoint": "coingecko: coins/{id}/market_chart (30d)",
+      "note": "stress test: COT worst 30d drawdown 45.8% -> treasury $19,006.25 (from $29,703.161)"
+    }
+  ]
+}

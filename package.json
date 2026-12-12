@@ -1,0 +1,33 @@
+{
+  "name": "treasury-sentinel",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "tsx --test tests/*.test.ts",
+    "check": "tsx src/run.ts",
+    "watch": "tsx src/scheduler.ts",
+    "spike": "tsx scripts/spike-squads.ts",
+    "find-vault": "tsx scripts/find-vault.ts",
+    "build": "tsc",
+    "dev:dashboard": "vite --config dashboard/vite.config.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@coingecko/coingecko-typescript": "^9.1.0",
+    "@solana/spl-token": "^0.4.15",
+    "@solana/web3.js": "^1.99.0",
+    "@sqds/multisig": "^2.1.4",
+    "bs58": "^6.0.0",
+    "dotenv": "^18.0.10"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.2"
+  }
+}

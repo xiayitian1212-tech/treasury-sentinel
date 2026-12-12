@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env
+data/*.json
+!data/.gitkeep
+dashboard/dist/
+# Devnet-only test keypairs + run state (never commit, never mainnet).
+scripts/devnet-keys/
+data/*.log
