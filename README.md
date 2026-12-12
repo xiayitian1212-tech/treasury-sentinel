@@ -4,6 +4,8 @@
 
 An AI agent for Squads multisigs — Long Tail Hackathon, AI Agents track.
 
+**Live demo:** https://xiayitian1212-tech.github.io/treasury-sentinel/ — scan any Squads vault in your browser, no install, no wallet.
+
 Point it at a Squads multisig vault and set a policy. On every check it pulls the vault's holdings, prices them, and computes stablecoin runway and concentration. When a threshold breaks it alerts **and drafts a rebalance proposal** (e.g. "swap X% of COT into USDC to restore runway") — as a **real, unsigned Squads instruction payload** (`vaultTransactionCreate` + `proposalCreate`, verified by deserialization and simulation) that members review and sign in their own wallets. Swaps are split into TWAP tranches capped at 5% of the deepest pool's TVL. **It never moves funds** — signers review and approve in Squads, and the agent has no keypair, no wallet, and no signing or sending call anywhere in its code.
 
 Demo vault: the **Crypto of Thrones operating treasury** — a real, public 2-of-3 Squads multisig (`8PXcoact…fnmiDz`, vault `A2SKbYVV…RSGuq`, published on [cot.gg/official-links](https://cot.gg/official-links)). At the time of writing it holds ~72 SOL + ~5.96M COT, 0% stablecoins, 0 months runway — the live demo shows the agent flagging exactly that.
