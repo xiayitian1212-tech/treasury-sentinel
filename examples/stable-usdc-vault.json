@@ -1,0 +1,116 @@
+{
+  "at": "2026-12-09T11:26:32.224Z",
+  "mode": "pro",
+  "policy": {
+    "minRunwayMonths": 6,
+    "maxConcentrationPct": 50,
+    "monthlyBurnUsd": 5000,
+    "maxTranchePct": 5,
+    "maxTrancheImpactPct": 1
+  },
+  "mandate": [
+    {
+      "id": "M1-RUNWAY",
+      "title": "Stablecoin runway",
+      "statement": "Stablecoin runway must stay ≥ 6 months. When it drops below, the agent drafts a rebalance into stablecoins.",
+      "enforcedBy": "sentinel.evaluatePolicy — RUNWAY_LOW alert + proposal draft"
+    },
+    {
+      "id": "M2-CONCENTRATION",
+      "title": "Single-asset concentration",
+      "statement": "No single non-stable asset may exceed 50% of priced treasury value. Stablecoins are exempt — an all-stable treasury is not \"over-concentrated\".",
+      "enforcedBy": "sentinel.evaluatePolicy — CONCENTRATION_HIGH alert"
+    },
+    {
+      "id": "M3-SLIPPAGE",
+      "title": "Per-tranche price impact",
+      "statement": "No swap tranche may move the market more than 1% (price impact, measured by multi-size Jupiter quotes). Tranches are sized to the smaller of the pool-TVL cap and the impact budget.",
+      "enforcedBy": "jupiter.computeTranchesSlippageAware — tranche sizing"
+    },
+    {
+      "id": "M4-HUMAN",
+      "title": "Humans decide, the agent drafts",
+      "statement": "No funds move without a human signer approving the Squads proposal. The agent has no keypair, no wallet, and no signing or sending call anywhere in its code — the boundary is structural, enforced by tests/safety.test.ts, not by a promise.",
+      "enforcedBy": "safety.test.ts (grep ban) + read-only RPC surface"
+    }
+  ],
+  "multisig": {
+    "address": "16rWZiApV9dxxwxDJrHzJmEkK5moSZCDzZByyFxW2E3",
+    "threshold": 1,
+    "memberCount": 2,
+    "transactionIndex": 2
+  },
+  "vault": "NeUdokZBF3yLWf2T9BeNCKZ26WgcX6GCqU9ahCoJPTn",
+  "holdings": [
+    {
+      "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "symbol": "USDC",
+      "decimals": 6,
+      "rawAmount": "35686168000",
+      "amount": 35686.168,
+      "tokenAccounts": [
+        "8t3k3WqFvjUAes6QnZxrRjjvZVhUr8GhkL7HdYB7rdXr"
+      ],
+      "isNativeSol": false,
+      "usd": 35677.96018136,
+      "priceSource": "coingecko-public"
+    },
+    {
+      "mint": "GLqH9j31d7L4V59y8x8bCPqpjQ79PXAinKqyx2CDQofo",
+      "symbol": "GLqH9j31",
+      "decimals": 0,
+      "rawAmount": "1",
+      "amount": 1,
+      "tokenAccounts": [
+        "9NSDcpcLNGUvhEsufSaP5d83P4yK21cqrdfvYNxdqE9n"
+      ],
+      "isNativeSol": false,
+      "usd": null,
+      "priceSource": "coingecko-pro"
+    }
+  ],
+  "totalUsd": 35677.96,
+  "unpricedCount": 1,
+  "stablecoinUsd": 35677.96,
+  "stablecoinPct": 100,
+  "largestHolding": {
+    "symbol": "USDC",
+    "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "pct": 100
+  },
+  "runway": {
+    "months": 7.1,
+    "basis": "measured-outflow",
+    "monthlyOutflowUsd": 4998.85,
+    "windowDays": 30
+  },
+  "alerts": [
+    {
+      "level": "info",
+      "code": "UNPRICED_HOLDINGS",
+      "message": "1 holding(s) could not be priced without a CoinGecko API key — their USD value is excluded from totals.",
+      "at": "2026-12-09T11:26:32.224Z",
+      "mandateRule": null
+    }
+  ],
+  "proposalDraft": null,
+  "stressTest": null,
+  "evidence": [
+    {
+      "endpoint": "solana.getAccountInfo(Squads multisig)",
+      "note": "threshold 1/2, txIndex 2"
+    },
+    {
+      "endpoint": "solana.getBalance + getTokenAccountsByOwner(vault)",
+      "note": "2 token account(s) incl. native SOL"
+    },
+    {
+      "endpoint": "coingecko pro: simple/price + onchain token_price (batched)",
+      "note": "mode=pro"
+    },
+    {
+      "endpoint": "solana.getSignaturesForAddress + getTransaction (vault)",
+      "note": "measured 5 txs over 30d, outflow $4998.85"
+    }
+  ]
+}
